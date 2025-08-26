@@ -476,7 +476,7 @@ func (s *SqlAccessControlPolicyStore) GetAll(_ request.CTX, opts model.GetAccess
 
 	if !cursor.IsEmpty() {
 		query = query.Where(sq.Or{
-			sq.Gt{"Id": cursor.ID},
+			sq.Gt{"ID": cursor.ID},
 		})
 	}
 
@@ -568,10 +568,16 @@ func (s *SqlAccessControlPolicyStore) SearchPolicies(rctx request.CTX, opts mode
 		count = count.Where(sq.Eq{"Active": true})
 	}
 
+	if len(opts.IDs) > 0 {
+		condition := sq.Eq{"ID": opts.IDs}
+		query = query.Where(condition)
+		count = count.Where(condition)
+	}
+
 	cursor := opts.Cursor
 
 	if !cursor.IsEmpty() {
-		query = query.Where(sq.Gt{"Id": cursor.ID})
+		query = query.Where(sq.Gt{"ID": cursor.ID})
 	}
 
 	limit := uint64(opts.Limit)
